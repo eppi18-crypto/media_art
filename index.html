@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리가 채우는 세상</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ocean-deep: #023047;
+    --ocean-mid: #0496A8;
+    --ocean-bright: #35C4D4;
+    --foam: #EAFBFA;
+    --coral: #FF6B5B;
+    --coral-dark: #E14F40;
+    --sun: #FFC145;
+    --panel: #04364A;
+    --panel-light: #0A4C63;
+    --white-bg-1: #FFFDF8;
+    --white-bg-2: #FBF3E7;
+    --text-light: #F4FBFB;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden;
+    font-family: 'Nunito', sans-serif;
+    background: var(--panel);
+  }
+  #app{
+    display:flex; flex-direction:column;
+    width:100vw; height:100vh;
+  }
+
+  /* ---------- START SCREEN ---------- */
+  #startScreen{
+    position:fixed; inset:0; z-index: 100;
+    background:
+      url("assets/images/start_bg.webp") center / cover no-repeat,
+      linear-gradient(160deg, #EAF2FF 0%, #FDEFF6 45%, #FFF3E0 100%);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-start;
+    overflow:hidden;
+  }
+  #startBgArt{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    z-index: 0;
+  }
+  #startTitleWrap, #startBtn{ position:relative; z-index: 1; }
+  #startTitleWrap{
+    margin-top: 8vh;
+    display:flex; flex-direction:column; align-items:center;
+    gap:16px;
+    opacity:0;
+    animation: dropIn 0.9s cubic-bezier(.2,.9,.25,1) 0.15s forwards;
+  }
+  @keyframes dropIn{
+    0%{ opacity:0; transform: translateY(-18px) scale(0.96); }
+    100%{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  #startEyebrow{
+    font-family:'Jua', sans-serif;
+    font-weight:400;
+    font-size: clamp(15px, 1.7vw, 20px);
+    letter-spacing: 1px;
+    color: var(--coral-dark);
+    background: rgba(255,255,255,0.75);
+    padding: 7px 20px;
+    border-radius: 999px;
+  }
+  #startTitleWrap h1{
+    margin:0;
+    font-family:'Jua', sans-serif;
+    font-weight:400;
+    font-size: clamp(56px, 8.6vw, 108px);
+    color: var(--ocean-deep);
+    text-align:center;
+    text-shadow: 0 4px 0 rgba(255,255,255,0.65);
+    letter-spacing: 1px;
+    line-height: 1.15;
+  }
+  #startSubtitle{
+    font-family:'Jua', sans-serif;
+    font-weight:400;
+    font-size: clamp(16px, 1.7vw, 20px);
+    color: #5B6B78;
+    background: rgba(255,255,255,0.6);
+    padding: 6px 18px;
+    border-radius: 999px;
+  }
+  #startKidsImg{
+    margin-top: 22px;
+    height: min(320px, 36vh);
+    width: auto;
+    max-width: 80vw;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,0.15));
+  }
+  #startBtn{
+    position:absolute;
+    left:50%; bottom:9vh;
+    transform: translateX(-50%);
+    font-family:'Jua', sans-serif;
+    font-weight:400;
+    font-size: clamp(22px, 2.8vw, 30px);
+    color:#fff;
+    background: var(--coral);
+    border:none; cursor:pointer;
+    padding: 20px 52px;
+    border-radius: 999px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.15), 0 14px 30px rgba(225,79,64,0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    opacity:0;
+    animation: popUp 0.7s cubic-bezier(.2,.9,.25,1) 0.55s forwards;
+  }
+  @keyframes popUp{
+    0%{ opacity:0; transform: translateX(-50%) translateY(14px) scale(0.9); }
+    100%{ opacity:1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  #startBtn:hover{
+    background: var(--coral-dark);
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow: 0 10px 0 rgba(0,0,0,0.15), 0 18px 34px rgba(225,79,64,0.4);
+  }
+  #startBtn:active{
+    transform: translateX(-50%) translateY(4px);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  @media (max-width: 720px){
+    #startTitleWrap{ margin-top:6vh; }
+    #startBtn{ bottom:6vh; padding:16px 40px; }
+  }
+
+  /* ---------- STAGE ---------- */
+  #stage{
+    position:relative;
+    flex: 1 1 auto;
+    min-height:0;
+    overflow:hidden;
+  }
+  #sceneCanvas{ display:block; width:100%; height:100%; }
+
+  #titleBadge{
+    position:absolute; top:18px; left:22px;
+    display:flex; align-items:center; gap:10px;
+    background:rgba(2,48,71,0.42);
+    backdrop-filter: blur(6px);
+    padding:10px 18px 10px 14px;
+    border-radius:999px;
+    color:var(--text-light);
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:0.2px;
+    pointer-events:none;
+    transition: background 0.4s ease;
+  }
+  #titleBadge .emoji{ font-size:24px; }
+  body.mode-white #titleBadge{ background: rgba(60,50,40,0.18); color:#3A2E22; }
+
+  #bgLibraryBtn{
+    position:absolute; top:18px; right:22px;
+    display:flex; align-items:center; gap:8px;
+    background:rgba(2,48,71,0.42);
+    backdrop-filter: blur(6px);
+    border:none; cursor:pointer;
+    padding:12px 20px;
+    border-radius:999px;
+    color:var(--text-light);
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    transition: background 0.25s ease, transform 0.15s ease;
+  }
+  body.mode-white #bgLibraryBtn{ background: rgba(60,50,40,0.18); color:#3A2E22; }
+  #bgLibraryBtn:hover{ transform: translateY(-1px); }
+  #bgLibraryBtn .emoji{ font-size:19px; }
+
+  #countBadge{
+    position:absolute; bottom:16px; left:22px;
+    color: rgba(244,251,251,0.85);
+    font-size:15px; font-weight:700;
+    pointer-events:none;
+  }
+  body.mode-white #countBadge{ color: rgba(60,50,40,0.6); }
+
+  /* ---------- BACKGROUND LIBRARY MODAL ---------- */
+  #bgLibraryOverlay{
+    position:absolute; inset:0;
+    background: rgba(2,20,28,0.72);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index: 30;
+  }
+  #bgLibraryOverlay.show{ display:flex; }
+  #bgLibraryCard{
+    background: var(--foam);
+    border-radius: 26px;
+    padding: 28px 32px 30px;
+    max-width: 620px;
+    width: 90%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  #bgLibraryHeader{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 18px;
+  }
+  #bgLibraryTitle{
+    font-family:'Fredoka', sans-serif;
+    font-size:22px; font-weight:600; color: var(--ocean-deep);
+  }
+  #bgLibraryClose{
+    border:none; background: rgba(2,48,71,0.08); cursor:pointer;
+    width:34px; height:34px; border-radius:50%;
+    font-size:18px; color: var(--ocean-deep);
+    display:flex; align-items:center; justify-content:center;
+  }
+  #bgLibraryClose:hover{ background: rgba(2,48,71,0.16); }
+  #bgLibraryGrid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .bgCard{
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 18px 10px 14px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer;
+    background: #fff;
+    font-family:'Fredoka', sans-serif;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .bgCard:hover{ transform: translateY(-2px); }
+  .bgCard .swatch{
+    width:100%; height:64px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px;
+  }
+  .bgCard .label{ font-size:15px; font-weight:600; color: var(--ocean-deep); }
+  .bgCard.active{ border-color: var(--sun); background: #FFF8E8; }
+  .bgCard.soon{ cursor:default; opacity:0.5; }
+  .bgCard.soon:hover{ transform:none; }
+  .bgCard.soon .label::after{ content:' (준비중)'; font-size:11px; font-weight:700; opacity:0.7; }
+
+  /* ---------- CONTROL BAR ---------- */
+  #controls{
+    flex: 0 0 auto;
+    height: 168px;
+    background: linear-gradient(180deg, var(--panel-light), var(--panel));
+    display:flex; align-items:center;
+    padding: 0 28px;
+    gap: 22px;
+    border-top: 3px solid rgba(255,255,255,0.06);
+  }
+
+  #camWrap{
+    position:relative;
+    width: 190px; height: 132px;
+    border-radius: 16px;
+    overflow:hidden;
+    background:#000;
+    border: 3px solid var(--ocean-bright);
+    flex-shrink:0;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  #camWrap video{
+    width:100%; height:100%; object-fit:contain;
+    display:block;
+  }
+  #camGuide{
+    position:absolute;
+    top:9%; left:9%; right:9%; bottom:9%;
+    border: 2px dashed var(--sun);
+    border-radius: 8px;
+    pointer-events:none;
+  }
+  #camLabel{
+    position:absolute; bottom:6px; left:8px;
+    font-size:11px; color:#fff; font-weight:700;
+    background:rgba(0,0,0,0.45); padding:2px 8px; border-radius:999px;
+  }
+  #camError{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; color:#FFD8D0; font-size:13px; font-weight:700; padding:10px;
+    background: rgba(120,20,10,0.35);
+  }
+
+  .btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size: 19px;
+    border:none; cursor:pointer;
+    border-radius: 18px;
+    padding: 20px 30px;
+    color:#fff;
+    display:flex; align-items:center; gap:10px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+  }
+  .btn:active{ transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+  .btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  .btn:disabled:active{ transform:none; }
+
+  .btn-primary{ background: var(--coral); }
+  .btn-primary:not(:disabled):hover{ background: var(--coral-dark); }
+  .btn-secondary{ background: var(--ocean-mid); }
+  .btn-secondary:not(:disabled):hover{ background: var(--ocean-deep); }
+
+  #controlsRight{
+    display:flex; gap:16px; margin-left:auto;
+    align-items:center;
+  }
+  #hint{
+    color: rgba(244,251,251,0.65);
+    font-size: 14px; font-weight:700; margin-right: 6px;
+    max-width: 220px; line-height:1.4;
+  }
+
+  #apiToggleBtn{
+    border: none; cursor:pointer;
+    font-size: 13px; font-weight:700;
+    padding: 10px 16px;
+    border-radius: 999px;
+    flex-shrink:0;
+    display:flex; align-items:center; gap:8px;
+    transition: background 0.15s ease, color 0.15s ease;
+    background: rgba(255,255,255,0.1);
+    color: rgba(244,251,251,0.55);
+  }
+  #apiToggleBtn .dot{
+    width:10px; height:10px; border-radius:50%;
+    background: rgba(244,251,251,0.35);
+    transition: background 0.15s ease;
+  }
+  #apiToggleBtn.on{
+    background: rgba(143,211,196,0.22);
+    color: #8FD3C4;
+  }
+  #apiToggleBtn.on .dot{ background: #8FD3C4; box-shadow: 0 0 6px #8FD3C4; }
+
+  #apiKeyBtn{
+    background: rgba(255,255,255,0.1);
+    border: none; cursor:pointer;
+    color: rgba(244,251,251,0.85);
+    font-size: 13px; font-weight:700;
+    padding: 10px 16px;
+    border-radius: 999px;
+    flex-shrink:0;
+    transition: background 0.15s ease;
+  }
+  #apiKeyBtn:hover{ background: rgba(255,255,255,0.18); }
+
+  /* ---------- API KEY MODAL ---------- */
+  #apiKeyOverlay{
+    position:absolute; inset:0;
+    background: rgba(2,20,28,0.72);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index: 40;
+  }
+  #apiKeyOverlay.show{ display:flex; }
+  #apiKeyCard{
+    background: var(--foam);
+    border-radius: 26px;
+    padding: 28px 32px;
+    max-width: 460px; width: 90%;
+    display:flex; flex-direction:column; gap:14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  #apiKeyTitle{
+    font-family:'Fredoka', sans-serif;
+    font-size:20px; font-weight:600; color: var(--ocean-deep);
+  }
+  #apiKeyDesc{
+    margin:0; font-size:13px; line-height:1.6; color:#4A5A66;
+  }
+  #apiKeyDesc a{ color: var(--ocean-mid); font-weight:700; }
+  #apiKeyInput{
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid #DDE7E9;
+    outline: none;
+  }
+  #apiKeyInput:focus{ border-color: var(--ocean-mid); }
+  #apiKeyStatus{
+    font-size: 13px; font-weight:700; min-height: 18px;
+  }
+  #apiKeyStatus.ok{ color: #1E9E6B; }
+  #apiKeyStatus.err{ color: var(--coral-dark); }
+  #apiKeyButtons{ display:flex; gap:12px; justify-content:flex-end; }
+  #apiKeyButtons .btn{ padding: 12px 22px; font-size:15px; }
+
+  /* ---------- REVIEW MODAL ---------- */
+  #reviewOverlay{
+    position:absolute; inset:0;
+    background: rgba(2,20,28,0.72);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center; justify-content:center;
+    flex-direction:column;
+    gap:20px;
+    z-index: 20;
+  }
+  #reviewOverlay.show{ display:flex; }
+  #reviewCard{
+    background: var(--foam);
+    border-radius: 26px;
+    padding: 26px 30px 22px;
+    display:flex; flex-direction:column; align-items:center;
+    gap: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  #reviewTitle{
+    font-family:'Fredoka', sans-serif;
+    font-size:22px; font-weight:600; color: var(--ocean-deep);
+  }
+  #reviewEraseHint{
+    font-size: 13px; font-weight:700; color: var(--ocean-mid);
+    margin-top: -6px;
+  }
+  #reviewCanvasWrap{
+    width: 340px; height: 260px;
+    border-radius: 16px;
+    background-image:
+      linear-gradient(45deg, #ddd 25%, transparent 25%),
+      linear-gradient(-45deg, #ddd 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ddd 75%),
+      linear-gradient(-45deg, transparent 75%, #ddd 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    background-color: #f4f4f4;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  #reviewCanvasWrap canvas{ max-width:100%; max-height:100%; cursor: pointer; touch-action: none; }
+  #reviewButtons{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  #undoEraseBtn{ padding: 20px 24px; }
+
+
+  /* ---------- SPLASH TEXT ---------- */
+  #flashMsg{
+    position:absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%) scale(0.8);
+    font-family:'Fredoka', sans-serif;
+    font-size: 46px; font-weight:700;
+    color: #fff;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    opacity:0;
+    pointer-events:none;
+    z-index: 15;
+  }
+  @keyframes popIn{
+    0%{ opacity:0; transform: translate(-50%,-50%) scale(0.6); }
+    30%{ opacity:1; transform: translate(-50%,-50%) scale(1.08); }
+    50%{ transform: translate(-50%,-50%) scale(1); }
+    80%{ opacity:1; }
+    100%{ opacity:0; transform: translate(-50%,-50%) scale(1) translateY(-20px); }
+  }
+  #flashMsg.play{ animation: popIn 1.4s ease forwards; }
+
+  /* ---------- DELETE CONFIRM MODAL ---------- */
+  #deleteOverlay{
+    position:absolute; inset:0;
+    background: rgba(2,20,28,0.72);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center; justify-content:center;
+    flex-direction:column;
+    gap:20px;
+    z-index: 25;
+  }
+  #deleteOverlay.show{ display:flex; }
+  #deleteCard{
+    background: var(--foam);
+    border-radius: 26px;
+    padding: 26px 30px 22px;
+    display:flex; flex-direction:column; align-items:center;
+    gap: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  #deleteTitle{
+    font-family:'Fredoka', sans-serif;
+    font-size:20px; font-weight:600; color: var(--ocean-deep);
+    text-align:center;
+  }
+  #deletePreviewWrap{
+    width: 180px; height: 150px;
+    border-radius: 14px;
+    background-image:
+      linear-gradient(45deg, #ddd 25%, transparent 25%),
+      linear-gradient(-45deg, #ddd 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ddd 75%),
+      linear-gradient(-45deg, transparent 75%, #ddd 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    background-color: #f4f4f4;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  #deletePreviewWrap canvas{ max-width:100%; max-height:100%; }
+  #deleteButtons{ display:flex; gap:14px; }
+  .btn-danger{ background: var(--coral-dark); }
+  .btn-danger:hover{ background: #C23F32; }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+
+  <div id="startTitleWrap">
+    <div id="startEyebrow">우리 반 미디어 아트</div>
+    <h1>우리가 채우는 세상</h1>
+    <div id="startSubtitle">그림을 그리면, 세상이 살아 움직여요</div>
+    <img id="startKidsImg" src="assets/images/start_kids.webp" alt="색연필과 붓을 든 아이들">
+  </div>
+  <button id="startBtn">🎨 시작하기</button>
+</div>
+
+<div id="appScreen" style="display:none;">
+<div id="app">
+  <div id="stage">
+    <canvas id="sceneCanvas"></canvas>
+    <div id="titleBadge"><span class="emoji">🌊</span><span id="titleText">우리 반 바다 미술관</span></div>
+    <button id="bgLibraryBtn"><span class="emoji">🗂️</span> 배경 저장소</button>
+    <div id="countBadge">지금까지 등장한 작품: <span id="countNum">0</span>개</div>
+    <div id="flashMsg"></div>
+
+    <div id="bgLibraryOverlay">
+      <div id="bgLibraryCard">
+        <div id="bgLibraryHeader">
+          <div id="bgLibraryTitle">배경 저장소</div>
+          <button id="bgLibraryClose">✕</button>
+        </div>
+        <div id="bgLibraryGrid">
+          <div class="bgCard active" data-bg="ocean">
+            <div class="swatch" style="background-image:url('assets/images/thumb_ocean.webp'); background-size:cover; background-position:center;"></div>
+            <div class="label">바다</div>
+          </div>
+          <div class="bgCard" data-bg="white">
+            <div class="swatch" style="background-image:url('assets/images/thumb_white.webp'); background-size:cover; background-position:center;"></div>
+            <div class="label">흰 배경</div>
+          </div>
+          <div class="bgCard" data-bg="black">
+            <div class="swatch" style="background-image:url('assets/images/thumb_black.webp'); background-size:cover; background-position:center;"></div>
+            <div class="label">검은 배경</div>
+          </div>
+          <div class="bgCard" data-bg="forest">
+            <div class="swatch" style="background-image:url('assets/images/thumb_forest.webp'); background-size:cover; background-position:center;"></div>
+            <div class="label">숲</div>
+          </div>
+          <div class="bgCard" data-bg="city">
+            <div class="swatch" style="background-image:url('assets/images/thumb_city.webp'); background-size:cover; background-position:center;"></div>
+            <div class="label">도심</div>
+          </div>
+          <div class="bgCard" data-bg="season">
+            <div class="swatch" style="background-image:url('assets/images/thumb_season.webp'); background-size:cover; background-position:center;"></div>
+            <div class="label">사계절</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reviewOverlay">
+      <div id="reviewCard">
+        <div id="reviewTitle">이 모습으로 보낼까요?</div>
+        <div id="reviewEraseHint">👆 색칠된 부분은 톡 누르면 지워지고, 뚫린 부분은 누른 채 문지르면 채워져요</div>
+        <div id="reviewCanvasWrap"><canvas id="reviewCanvas"></canvas></div>
+        <div id="reviewButtons">
+          <button class="btn btn-secondary" id="retakeBtn">🔄 다시 촬영하기</button>
+          <button class="btn btn-secondary" id="undoEraseBtn" disabled>↩️ 실행취소</button>
+          <button class="btn btn-primary" id="sendBtn">✨ 세상 채우기!</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="deleteOverlay">
+      <div id="deleteCard">
+        <div id="deleteTitle">이 작품을 삭제할까요?<br><span style="font-size:14px; font-weight:500; opacity:0.7;">삭제하면 되돌릴 수 없어요</span></div>
+        <div id="deletePreviewWrap"><canvas id="deletePreviewCanvas"></canvas></div>
+        <div id="deleteButtons">
+          <button class="btn btn-secondary" id="deleteCancelBtn">취소</button>
+          <button class="btn btn-danger" id="deleteConfirmBtn">🗑️ 삭제하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="camWrap">
+      <video id="webcam" autoplay playsinline muted></video>
+      <div id="camGuide"></div>
+      <div id="camLabel">실시간 카메라</div>
+      <div id="camError" style="display:none;"></div>
+    </div>
+
+    <button class="btn btn-primary" id="captureBtn">📸 촬영하기</button>
+
+    <div id="controlsRight">
+      <div id="hint">노란 점선 박스 안에 종이를 맞추고<br>배경 제거는 AI가 자동으로 처리해요</div>
+    </div>
+
+    <button id="apiToggleBtn" title="AI 배경제거 켜기/끄기"><span class="dot"></span><span id="apiToggleLabel">AI 배경제거: 꺼짐</span></button>
+    <button id="apiKeyBtn" title="배경제거 API 키 설정">⚙️ AI 설정</button>
+  </div>
+
+  <div id="apiKeyOverlay">
+    <div id="apiKeyCard">
+      <div id="apiKeyTitle">배경 제거 AI 설정</div>
+      <p id="apiKeyDesc">
+        remove.bg API 키를 입력하면, 촬영한 그림의 배경을 AI가 자동으로 정확하게 지워줘요.<br>
+        화면에 작게 쓰이는 용도라 <b>저해상도(preview)</b>로 호출해서 비용을 1/4로 아껴요 — 무료 50장/월, 이후 유료 시 장당 약 5~7센트 수준.<br>
+        키가 없거나 실패하면 기존 방식(검은 테두리 찾기)으로 자동 대체됩니다.<br>
+        <a href="https://www.remove.bg/api" target="_blank" rel="noopener">remove.bg에서 무료 키 발급받기 →</a>
+      </p>
+      <input type="text" id="apiKeyInput" placeholder="remove.bg API 키를 붙여넣으세요">
+      <div id="apiKeyStatus"></div>
+      <div id="apiKeyButtons">
+        <button class="btn btn-secondary" id="apiKeyCloseBtn">닫기</button>
+        <button class="btn btn-primary" id="apiKeySaveBtn">저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<canvas id="workCanvas" style="display:none;"></canvas>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ CONFIG ============ */
+  const CREATURE_MAX_SIZE = 150;   // 통일된 오브젝트 최대 크기(px, 긴 변 기준)
+
+  /* ============ STATE ============ */
+  let currentBg = 'ocean';
+  const creatures = { ocean: [], white: [], black: [], forest: [], city: [], season: [] };
+  let totalCount = 0;
+  let nextCreatureId = 1;
+  let pendingCutout = null; // {canvas, w, h}
+  let camStream = null;
+  let creatureToDelete = null;
+  let draggingCreature = null;
+  let dragMoved = false;
+  let dragOffsetX = 0, dragOffsetY = 0;
+
+  /* ============ DOM ============ */
+  const sceneCanvas = document.getElementById('sceneCanvas');
+  const sctx = sceneCanvas.getContext('2d');
+  const video = document.getElementById('webcam');
+  const workCanvas = document.getElementById('workCanvas');
+  const wctx = workCanvas.getContext('2d');
+  const reviewOverlay = document.getElementById('reviewOverlay');
+  const reviewCanvas = document.getElementById('reviewCanvas');
+  const rctx = reviewCanvas.getContext('2d');
+  const captureBtn = document.getElementById('captureBtn');
+  const retakeBtn = document.getElementById('retakeBtn');
+  const sendBtn = document.getElementById('sendBtn');
+  const countNum = document.getElementById('countNum');
+  const flashMsg = document.getElementById('flashMsg');
+  const titleText = document.getElementById('titleText');
+  const titleEmoji = document.querySelector('#titleBadge .emoji');
+  const camError = document.getElementById('camError');
+  const reviewTitleEl = document.getElementById('reviewTitle');
+  const undoEraseBtn = document.getElementById('undoEraseBtn');
+  const deleteOverlay = document.getElementById('deleteOverlay');
+  const deletePreviewCanvas = document.getElementById('deletePreviewCanvas');
+  const dctx = deletePreviewCanvas.getContext('2d');
+  const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+  const deleteConfirmBtn = document.getElementById('deleteConfirmBtn');
+  const apiKeyBtn = document.getElementById('apiKeyBtn');
+  const apiToggleBtn = document.getElementById('apiToggleBtn');
+  const apiToggleLabel = document.getElementById('apiToggleLabel');
+  const apiKeyOverlay = document.getElementById('apiKeyOverlay');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const apiKeyStatus = document.getElementById('apiKeyStatus');
+  const apiKeyCloseBtn = document.getElementById('apiKeyCloseBtn');
+  const apiKeySaveBtn = document.getElementById('apiKeySaveBtn');
+
+  /* ============ CANVAS RESIZE ============ */
+  function resizeCanvas(){
+    const rect = sceneCanvas.parentElement.getBoundingClientRect();
+    sceneCanvas.width = rect.width * devicePixelRatio;
+    sceneCanvas.height = rect.height * devicePixelRatio;
+    sceneCanvas.style.width = rect.width + 'px';
+    sceneCanvas.style.height = rect.height + 'px';
+    sctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  /* ============ 시작 화면 → 배경 선택 → 메인 화면 전환 ============ */
+  document.getElementById('startBtn').addEventListener('click', () => {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    resizeCanvas(); // appScreen이 display:none이었던 동안 크기 계산이 부정확했을 수 있어 다시 계산
+    startCamera(); // 시작 화면에서는 캠 권한을 요청하지 않고, 메인 화면 진입 시점에만 요청
+    document.getElementById('bgLibraryOverlay').classList.add('show'); // 배경을 먼저 고르게 함
+  });
+
+  /* ============ WEBCAM ============ */
+  async function startCamera(){
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { width:640, height:480 }, audio:false });
+      video.srcObject = camStream;
+      camError.style.display = 'none';
+    }catch(err){
+      camError.style.display = 'flex';
+      camError.textContent = '캠을 찾을 수 없어요';
+      captureBtn.disabled = true;
+      console.error(err);
+    }
+  }
+
+  /* ============ AI 배경 제거 (remove.bg API) ============ */
+  const API_KEY_STORAGE = 'removebg_api_key';
+  const API_ENABLED_STORAGE = 'removebg_api_enabled';
+  function getApiKey(){ return localStorage.getItem(API_KEY_STORAGE) || ''; }
+  function setApiKey(key){
+    if(key) localStorage.setItem(API_KEY_STORAGE, key);
+    else localStorage.removeItem(API_KEY_STORAGE);
+  }
+  function isApiEnabled(){ return localStorage.getItem(API_ENABLED_STORAGE) === 'true'; }
+  function setApiEnabled(v){
+    localStorage.setItem(API_ENABLED_STORAGE, v ? 'true' : 'false');
+    updateApiToggleUI();
+  }
+  function updateApiToggleUI(){
+    const on = isApiEnabled();
+    apiToggleBtn.classList.toggle('on', on);
+    apiToggleLabel.textContent = on ? 'AI 배경제거: 켜짐' : 'AI 배경제거: 꺼짐';
+  }
+  updateApiToggleUI();
+
+  apiToggleBtn.addEventListener('click', () => {
+    if(!isApiEnabled() && !getApiKey()){
+      // 켜려는데 저장된 키가 없으면, 먼저 키를 입력하도록 설정창을 띄운다
+      apiKeyInput.value = '';
+      apiKeyStatus.textContent = '먼저 API 키를 입력하고 저장해주세요.';
+      apiKeyStatus.className = 'err';
+      apiKeyOverlay.classList.add('show');
+      return;
+    }
+    setApiEnabled(!isApiEnabled());
+  });
+
+  apiKeyBtn.addEventListener('click', () => {
+    apiKeyInput.value = getApiKey();
+    apiKeyStatus.textContent = '';
+    apiKeyStatus.className = '';
+    apiKeyOverlay.classList.add('show');
+  });
+  apiKeyCloseBtn.addEventListener('click', () => apiKeyOverlay.classList.remove('show'));
+  apiKeyOverlay.addEventListener('click', (e) => { if(e.target === apiKeyOverlay) apiKeyOverlay.classList.remove('show'); });
+  apiKeySaveBtn.addEventListener('click', () => {
+    const key = apiKeyInput.value.trim();
+    setApiKey(key);
+    if(key){
+      setApiEnabled(true); // 키를 저장하면 바로 켜서, 저장만 하고 안 켜져있는 헷갈림을 막음
+      apiKeyStatus.textContent = '저장했어요. AI 배경 제거가 켜졌어요.';
+      apiKeyStatus.className = 'ok';
+    } else {
+      setApiEnabled(false);
+      apiKeyStatus.textContent = '키를 비웠어요. AI 배경 제거가 꺼졌어요.';
+      apiKeyStatus.className = 'ok';
+    }
+  });
+
+  // remove.bg로 배경 제거 시도. 토글이 꺼져있거나 키가 없거나 실패하면 null 반환(호출부에서 기존 방식으로 대체).
+  async function removeBackgroundWithAPI(srcCanvas){
+    if(!isApiEnabled()) return null;
+    const apiKey = getApiKey();
+    if(!apiKey) return null;
+    try{
+      const blob = await new Promise(resolve => srcCanvas.toBlob(resolve, 'image/png'));
+      if(!blob) return null;
+      const formData = new FormData();
+      formData.append('image_file', blob, 'capture.png');
+      // 'preview'는 최대 625x400px, 일반 해상도의 1/4 크레딧만 소모됨.
+      // 화면에 캐릭터를 작게(약 150px) 띄우는 용도라 이 해상도로도 화질 차이가 없음.
+      formData.append('size', 'preview');
+      const res = await fetch('https://api.remove.bg/v1.0/removebg', {
+        method: 'POST',
+        headers: { 'X-Api-Key': apiKey },
+        body: formData
+      });
+      if(!res.ok) return null;
+      const resultBlob = await res.blob();
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = URL.createObjectURL(resultBlob);
+      });
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = img.naturalWidth; outCanvas.height = img.naturalHeight;
+      outCanvas.getContext('2d').drawImage(img, 0, 0);
+      return outCanvas;
+    }catch(err){
+      console.error('remove.bg 호출 실패, 기존 방식으로 대체합니다:', err);
+      return null;
+    }
+  }
+
+  /* ============ BACKGROUND REMOVAL ============ */
+  // 1순위: remove.bg AI API로 배경 제거 시도
+  // 2순위(API 키 없음/실패): 검은 테두리를 벽으로 삼는 flood fill
+  // 3순위(검은 테두리도 실패): 밝기 기반 방식
+  async function removeBackground(srcCanvas){
+    const apiResult = await removeBackgroundWithAPI(srcCanvas);
+    let usedApi = false, usedBlackBorder = false;
+
+    if(apiResult){
+      // API 결과를 원본 캔버스 크기에 맞춰 그대로 반영 (restore-brush 좌표계 유지 목적)
+      const ctx = srcCanvas.getContext('2d');
+      ctx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
+      ctx.drawImage(apiResult, 0, 0, srcCanvas.width, srcCanvas.height);
+      usedApi = true;
+    } else {
+      usedBlackBorder = extractByBlackBorder(srcCanvas);
+      if(!usedBlackBorder){
+        removeBackgroundByBrightness(srcCanvas);
+      }
+    }
+
+    // 가장자리에 남는 얇은 배경 테두리(halo) 한 번 더 정리
+    erodeAlphaEdges(srcCanvas, 1);
+
+    const trimmed = trimCanvas(srcCanvas);
+    trimmed.usedApi = usedApi;
+    trimmed.usedBlackBorder = usedBlackBorder;
+    return trimmed;
+  }
+
+  // ============ 1단계: 가이드 박스 크롭 ============
+  // 예전에는 밝기로 종이 위치를 추측했지만(조명/배경에 따라 실패하기 쉬웠음),
+  // 이제는 카메라 미리보기의 점선 가이드 박스(#camGuide, 중앙 82%)에 맞춰
+  // 교사가 직접 종이를 배치하므로, 촬영 시 그 비율대로 결정론적으로 자른다.
+  // (실제 크롭 로직은 captureBtn 클릭 핸들러에 있음)
+
+  // ============ 2단계: 검은 테두리 따기 ============
+  // 검은 선을 벽으로 삼아, 이미지 네 변에서 시작한 flood fill이 도달하는 영역만 배경으로 지운다.
+  // 반환값: 검은 테두리를 신뢰할 수 있게 찾아 처리했으면 true, 그렇지 않으면 false
+  function extractByBlackBorder(srcCanvas){
+    const w = srcCanvas.width, h = srcCanvas.height;
+    const ctx = srcCanvas.getContext('2d');
+    const imgData = ctx.getImageData(0,0,w,h);
+    const d = imgData.data;
+    const total = w*h;
+
+    // 완전한 검정이 아니라 연필처럼 옅은 회색 선도 잡아내도록, 고정 밝기값 대신
+    // 이 사진의 무채색(회색~검정) 픽셀들만 모아 '종이색 vs 선색' 경계를 매번 자동 계산한다.
+    // maxDiff(무채색 정도)로 채색된 색상(분홍/빨강 등)은 애초에 후보에서 제외한다.
+    const BLACK_MAXDIFF = 32;
+    const gray = new Uint8ClampedArray(total);
+    const maxDiffArr = new Uint8ClampedArray(total);
+    const neutralHist = new Array(256).fill(0);
+    let neutralTotal = 0;
+    for(let p=0, i=0; p<total; p++, i+=4){
+      const r=d[i], g=d[i+1], b=d[i+2];
+      const brightness = ((r+g+b)/3) | 0;
+      const maxDiff = Math.max(Math.abs(r-g), Math.abs(g-b), Math.abs(r-b));
+      gray[p] = brightness;
+      maxDiffArr[p] = maxDiff;
+      if(maxDiff < BLACK_MAXDIFF){ neutralHist[brightness]++; neutralTotal++; }
+    }
+
+    let BLACK_THRESHOLD = 130; // 무채색 픽셀이 너무 적어 계산이 불가능할 때 쓰는 기본값
+    if(neutralTotal > total*0.02){
+      // Otsu's method: 무채색 픽셀들 안에서 '종이(밝음)'와 '선(어두움)'을 가장 잘
+      // 나누는 밝기 경계를 탐색 — 조명·연필 농도가 달라도 사진마다 자동으로 맞춰짐
+      let sum=0; for(let t=0;t<256;t++) sum += t*neutralHist[t];
+      let sumB=0, wB=0, maxVar=0, bestT=130;
+      for(let t=0;t<256;t++){
+        wB += neutralHist[t];
+        if(wB===0) continue;
+        const wF = neutralTotal-wB;
+        if(wF===0) break;
+        sumB += t*neutralHist[t];
+        const mB = sumB/wB, mF = (sum-sumB)/wF;
+        const varBetween = wB*wF*(mB-mF)*(mB-mF);
+        if(varBetween > maxVar){ maxVar=varBetween; bestT=t; }
+      }
+      // 극단값 방지: 너무 낮거나(선 자체를 못 잡음) 너무 높으면(종이까지 다 잡음) 보정
+      BLACK_THRESHOLD = Math.min(Math.max(bestT, 70), 205);
+    }
+
+    const isWallRaw = new Uint8Array(total);
+    for(let p=0; p<total; p++){
+      isWallRaw[p] = (gray[p] < BLACK_THRESHOLD && maxDiffArr[p] < BLACK_MAXDIFF) ? 1 : 0;
+    }
+
+    // 손으로 그린 선의 미세한 끊김을 메우기 위해 벽을 2px 팽창(dilate)
+    let isWall = isWallRaw;
+    for(let iter=0; iter<2; iter++){
+      const next = new Uint8Array(total);
+      for(let y=0; y<h; y++){
+        for(let x=0; x<w; x++){
+          const p = y*w+x;
+          if(isWall[p]){ next[p]=1; continue; }
+          const hit =
+            (x>0 && isWall[p-1]) || (x<w-1 && isWall[p+1]) ||
+            (y>0 && isWall[p-w]) || (y<h-1 && isWall[p+w]);
+          next[p] = hit ? 1 : 0;
+        }
+      }
+      isWall = next;
+    }
+
+    // 이미지 네 변(테두리)에서 시작해 벽을 넘지 못하는 배경 영역을 BFS로 채움
+    const isBackground = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    let qHead = 0, qTail = 0;
+    function tryPushBg(p){
+      if(!isWall[p] && !isBackground[p]){ isBackground[p] = 1; queue[qTail++] = p; }
+    }
+    for(let x=0; x<w; x++){ tryPushBg(x); tryPushBg((h-1)*w + x); }
+    for(let y=0; y<h; y++){ tryPushBg(y*w); tryPushBg(y*w + (w-1)); }
+    while(qHead < qTail){
+      const p = queue[qHead++];
+      const x = p % w, y = (p / w) | 0;
+      if(x>0) tryPushBg(p-1);
+      if(x<w-1) tryPushBg(p+1);
+      if(y>0) tryPushBg(p-w);
+      if(y<h-1) tryPushBg(p+w);
+    }
+
+    // 배경으로 채워지지 않은 모든 영역(진짜 그림 + 혹시 남은 파편)의 개수를 센다.
+    // 예전에는 '가장 큰 덩어리 하나만' 자동으로 골라내려 했지만, 아이들이 촬영하는
+    // 실제 환경(흔들림, 삐뚤어진 각도, 여러 배경 요소)에서는 어떤 자동 규칙도 100%
+    // 정확할 수 없었다. 대신 여기서는 파편을 무리하게 판단하지 않고 그대로 남겨두고,
+    // 리뷰 화면에서 교사가 필요 없는 부분을 탭 한 번으로 지울 수 있게 한다.
+    let keptCount = 0;
+    for(let p=0; p<total; p++){ if(!isBackground[p]) keptCount++; }
+    if(keptCount === 0) return false;
+
+    // 배경 제거 자체가 신뢰할 수 없는 수준(너무 적게/너무 많이 남음)이면 실패로 처리
+    const ok = keptCount > total*0.03 && keptCount < total*0.97;
+    if(!ok) return false;
+
+    // 손그림 특유의 삐죽삐죽한 잔가지(선이 겹치거나 삐져나온 부분)를 정리한다.
+    // 모폴로지 열림(침식 후 팽창): 얇은 가지는 침식 단계에서 완전히 사라지고,
+    // 두꺼운 몸통 부분은 다시 팽창하며 원래 두께로 복원된다.
+    const keepMaskRaw = new Uint8Array(total);
+    for(let p=0; p<total; p++){ keepMaskRaw[p] = isBackground[p] ? 0 : 1; }
+    const openedMask = dilateMask(erodeMask(keepMaskRaw, w, h, 2), w, h, 2);
+
+    let openedCount = 0;
+    for(let p=0; p<total; p++){ if(openedMask[p]) openedCount++; }
+    // 그림 자체가 원래 가늘어서(예: 얇은 선 그림) 열림 연산에 절반 넘게 사라지면
+    // 과도한 손실을 막기 위해 원래 마스크를 그대로 사용한다.
+    const finalMask = (openedCount >= keptCount * 0.5) ? openedMask : keepMaskRaw;
+
+    for(let p=0; p<total; p++){
+      if(!finalMask[p]){ d[p*4+3] = 0; }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return true;
+  }
+
+  // 이진 마스크 침식(각 방향 이웃이 모두 켜져 있어야 살아남음) — 얇은 가지 제거용
+  function erodeMask(mask, w, h, iterations){
+    let cur = mask;
+    for(let iter=0; iter<iterations; iter++){
+      const next = new Uint8Array(w*h);
+      for(let y=0; y<h; y++){
+        for(let x=0; x<w; x++){
+          const p = y*w+x;
+          if(!cur[p]) continue;
+          if(x===0 || x===w-1 || y===0 || y===h-1) continue; // 이미지 경계는 침식
+          next[p] = (cur[p-1] && cur[p+1] && cur[p-w] && cur[p+w]) ? 1 : 0;
+        }
+      }
+      cur = next;
+    }
+    return cur;
+  }
+
+  // 이진 마스크 팽창(이웃 중 하나라도 켜져 있으면 켜짐) — 침식으로 줄어든 두께 복원용
+  function dilateMask(mask, w, h, iterations){
+    let cur = mask;
+    for(let iter=0; iter<iterations; iter++){
+      const next = new Uint8Array(w*h);
+      for(let y=0; y<h; y++){
+        for(let x=0; x<w; x++){
+          const p = y*w+x;
+          if(cur[p]){ next[p]=1; continue; }
+          const hit =
+            (x>0 && cur[p-1]) || (x<w-1 && cur[p+1]) ||
+            (y>0 && cur[p-w]) || (y<h-1 && cur[p+w]);
+          next[p] = hit ? 1 : 0;
+        }
+      }
+      cur = next;
+    }
+    return cur;
+  }
+
+  // 대체 로직: 검은 테두리가 감지되지 않았을 때만 사용하는 밝기 기반 배경 제거
+  function removeBackgroundByBrightness(srcCanvas){
+    const w = srcCanvas.width, h = srcCanvas.height;
+    const ctx = srcCanvas.getContext('2d');
+    const imgData = ctx.getImageData(0,0,w,h);
+    const d = imgData.data;
+    const total = w*h;
+
+    const hist = new Array(256).fill(0);
+    for(let i=0; i<d.length; i+=4){
+      const g = (d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114) | 0;
+      hist[g]++;
+    }
+    let sum=0; for(let t=0;t<256;t++) sum += t*hist[t];
+    let sumB=0, wB=0, maxVar=0, threshold=210;
+    for(let t=0;t<256;t++){
+      wB += hist[t];
+      if(wB===0) continue;
+      const wF = total-wB;
+      if(wF===0) break;
+      sumB += t*hist[t];
+      const mB = sumB/wB, mF = (sum-sumB)/wF;
+      const varBetween = wB*wF*(mB-mF)*(mB-mF);
+      if(varBetween > maxVar){ maxVar=varBetween; threshold=t; }
+    }
+    threshold = Math.max(threshold, 150);
+    const feather = 18;
+
+    for(let i=0; i<d.length; i+=4){
+      const r=d[i], g=d[i+1], b=d[i+2];
+      const brightness = (r+g+b)/3;
+      const maxDiff = Math.max(Math.abs(r-g), Math.abs(g-b), Math.abs(r-b));
+      if(brightness > threshold && maxDiff < 30){
+        d[i+3] = 0;
+      } else if(brightness > threshold - feather && maxDiff < 45){
+        const t = (brightness - (threshold - feather)) / feather;
+        d[i+3] = Math.max(0, d[i+3] * (1-t));
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  // 투명(alpha=0) 픽셀과 맞닿은 가장자리 픽셀의 알파를 지워 잔여 배경 테두리를 제거
+  function erodeAlphaEdges(srcCanvas, iterations){
+    const w = srcCanvas.width, h = srcCanvas.height;
+    const ctx = srcCanvas.getContext('2d');
+    for(let iter=0; iter<iterations; iter++){
+      const imgData = ctx.getImageData(0,0,w,h);
+      const d = imgData.data;
+      const alphaCopy = new Uint8ClampedArray(w*h);
+      for(let p=0, i=3; p<w*h; p++, i+=4){ alphaCopy[p] = d[i]; }
+      for(let y=0; y<h; y++){
+        for(let x=0; x<w; x++){
+          const p = y*w+x;
+          if(alphaCopy[p] === 0) continue;
+          const hasTransparentNeighbor =
+            (x>0 && alphaCopy[p-1]===0) ||
+            (x<w-1 && alphaCopy[p+1]===0) ||
+            (y>0 && alphaCopy[p-w]===0) ||
+            (y<h-1 && alphaCopy[p+w]===0);
+          if(hasTransparentNeighbor){ d[p*4+3] = 0; }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+  }
+
+  // 투명 여백을 잘라내어 실제 그림 부분만 남김
+  function trimCanvas(srcCanvas){
+    const ctx = srcCanvas.getContext('2d');
+    const w = srcCanvas.width, h = srcCanvas.height;
+    const data = ctx.getImageData(0,0,w,h).data;
+    let minX=w, minY=h, maxX=0, maxY=0, found=false;
+    const step = 2; // 성능을 위해 2px 간격 스캔
+    for(let y=0; y<h; y+=step){
+      for(let x=0; x<w; x+=step){
+        const alpha = data[(y*w+x)*4+3];
+        if(alpha > 10){
+          found = true;
+          if(x<minX) minX=x;
+          if(x>maxX) maxX=x;
+          if(y<minY) minY=y;
+          if(y>maxY) maxY=y;
+        }
+      }
+    }
+    if(!found){ return {canvas: srcCanvas, w, h, offsetX:0, offsetY:0}; }
+    const pad = 6;
+    minX = Math.max(0, minX-pad); minY = Math.max(0, minY-pad);
+    maxX = Math.min(w, maxX+pad); maxY = Math.min(h, maxY+pad);
+    const tw = maxX-minX, th = maxY-minY;
+    const out = document.createElement('canvas');
+    out.width = tw; out.height = th;
+    out.getContext('2d').drawImage(srcCanvas, minX, minY, tw, th, 0, 0, tw, th);
+    return {canvas: out, w: tw, h: th, offsetX: minX, offsetY: minY};
+  }
+
+  /* ============ CAPTURE FLOW ============ */
+  captureBtn.addEventListener('click', async () => {
+    captureBtn.disabled = true;
+    reviewTitleEl.textContent = '✨ 배경을 지우는 중이에요...';
+
+    const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+    workCanvas.width = vw; workCanvas.height = vh;
+    wctx.drawImage(video, 0, 0, vw, vh);
+
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = vw; tempCanvas.height = vh;
+    tempCanvas.getContext('2d').drawImage(workCanvas, 0, 0);
+
+    // 1단계(가이드 크롭): 카메라 미리보기에 보이는 점선 가이드 박스와 정확히 같은
+    // 비율(중앙 82%)로 잘라낸다. 교사가 그 박스 안에 종이를 맞춰 촬영하기 때문에,
+    // 밝기를 추측해서 종이 위치를 찾던 예전 방식보다 훨씬 예측 가능하고 안정적이다.
+    const guideRatio = 0.82;
+    const gW = Math.round(vw * guideRatio), gH = Math.round(vh * guideRatio);
+    const gX = Math.round((vw - gW) / 2), gY = Math.round((vh - gH) / 2);
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = gW; cropCanvas.height = gH;
+    cropCanvas.getContext('2d').drawImage(tempCanvas, gX, gY, gW, gH, 0, 0, gW, gH);
+
+    // 좌우 반전: 화면에 띄울 때 그림이 실제와 좌우가 바뀌어 보이지 않도록 여기서 미리 뒤집는다.
+    // 이후 배경 제거/복원(originalCanvas)까지 전부 이 반전된 좌표계를 기준으로 일관되게 처리된다.
+    const scanCanvas = document.createElement('canvas');
+    scanCanvas.width = gW; scanCanvas.height = gH;
+    const scanCtx = scanCanvas.getContext('2d');
+    scanCtx.translate(gW, 0);
+    scanCtx.scale(-1, 1);
+    scanCtx.drawImage(cropCanvas, 0, 0);
+
+    // 배경 제거: AI(remove.bg) 우선 시도 → 실패 시 검은 테두리 찾기 → 그마저 실패 시 밝기 기반.
+    // removeBackground가 scanCanvas를 직접 수정하므로, '복원' 기능을 위해 원본을 미리 복사해둔다.
+    const originalScanCanvas = document.createElement('canvas');
+    originalScanCanvas.width = scanCanvas.width; originalScanCanvas.height = scanCanvas.height;
+    originalScanCanvas.getContext('2d').drawImage(scanCanvas, 0, 0);
+
+    const result = await removeBackground(scanCanvas);
+    result.originalCanvas = originalScanCanvas;
+    pendingCutout = result;
+    eraseUndoSnapshot = null;
+    undoEraseBtn.disabled = true;
+
+    redrawReviewPreview();
+
+    if(result.usedApi){
+      reviewTitleEl.textContent = '✨ AI가 배경을 지웠어요. 이 모습으로 보낼까요?';
+    } else if(result.usedBlackBorder){
+      reviewTitleEl.textContent = '이 모습으로 보낼까요?';
+    } else {
+      reviewTitleEl.textContent = '검은 테두리를 못 찾았어요 — 밝기 기준으로 대신 잘랐어요';
+    }
+
+    captureBtn.disabled = false;
+    reviewOverlay.classList.add('show');
+  });
+
+  // pendingCutout.canvas(원본 해상도)의 현재 상태를 리뷰 캔버스(축소본)에 다시 그린다.
+  // 지우개로 일부를 지운 뒤에도 이 함수를 다시 불러 미리보기를 갱신한다.
+  function redrawReviewPreview(){
+    if(!pendingCutout) return;
+    const maxDim = 300;
+    const scale = Math.min(maxDim/pendingCutout.w, maxDim/pendingCutout.h, 1);
+    reviewCanvas.width = pendingCutout.w*scale;
+    reviewCanvas.height = pendingCutout.h*scale;
+    rctx.clearRect(0,0,reviewCanvas.width,reviewCanvas.height);
+    rctx.drawImage(pendingCutout.canvas, 0,0, reviewCanvas.width, reviewCanvas.height);
+  }
+
+  // 색칠된 부분을 탭하면 그 덩어리가 지워지고, 뻥 뚫린(투명) 부분은 누른 채
+  // 문지르면 붓처럼 그 자리만 원래 촬영 색으로 채워진다(연결 여부와 무관하게 항상 작동).
+  // 되돌리기를 위해 각 동작(지우기 1회 또는 복원 붓질 1획) 직전 상태를 저장해둔다.
+  let eraseUndoSnapshot = null;
+  let paintStrokeActive = false;
+
+  function toFullCoords(e){
+    const rect = reviewCanvas.getBoundingClientRect();
+    const scaleX = reviewCanvas.width / rect.width;
+    const scaleY = reviewCanvas.height / rect.height;
+    const reviewX = (e.clientX - rect.left) * scaleX;
+    const reviewY = (e.clientY - rect.top) * scaleY;
+    const toFullScale = pendingCutout.w / reviewCanvas.width;
+    return {
+      fullX: Math.floor(reviewX * toFullScale),
+      fullY: Math.floor(reviewY * toFullScale)
+    };
+  }
+
+  reviewCanvas.addEventListener('pointerdown', (e) => {
+    if(!pendingCutout) return;
+    const { fullX, fullY } = toFullCoords(e);
+    const canvas = pendingCutout.canvas;
+    const w = canvas.width, h = canvas.height;
+    if(fullX<0 || fullX>=w || fullY<0 || fullY>=h) return;
+    const ctx = canvas.getContext('2d');
+    const alphaHere = ctx.getImageData(fullX, fullY, 1, 1).data[3];
+
+    if(alphaHere >= 10){
+      eraseAt(fullX, fullY); // 색이 있는 곳: 탭 한 번으로 그 덩어리 전체 지우기
+      paintStrokeActive = false;
+    } else {
+      if(!pendingCutout.originalCanvas) return;
+      // 붓질 한 획이 시작될 때 딱 한 번만 되돌리기용 스냅샷 저장
+      eraseUndoSnapshot = new Uint8ClampedArray(ctx.getImageData(0,0,w,h).data);
+      undoEraseBtn.disabled = false;
+      paintStrokeActive = true;
+      restoreBrushAt(fullX, fullY);
+    }
+    reviewCanvas.setPointerCapture(e.pointerId);
+  });
+
+  reviewCanvas.addEventListener('pointermove', (e) => {
+    if(!paintStrokeActive || !pendingCutout) return;
+    if(e.buttons !== 1) return;
+    const { fullX, fullY } = toFullCoords(e);
+    restoreBrushAt(fullX, fullY);
+  });
+
+  reviewCanvas.addEventListener('pointerup', () => { paintStrokeActive = false; });
+  reviewCanvas.addEventListener('pointercancel', () => { paintStrokeActive = false; });
+
+  function eraseAt(fullX, fullY){
+    const canvas = pendingCutout.canvas;
+    const w = canvas.width, h = canvas.height;
+    if(fullX<0 || fullX>=w || fullY<0 || fullY>=h) return;
+
+    const ctx = canvas.getContext('2d');
+    const imgData = ctx.getImageData(0,0,w,h);
+    const d = imgData.data;
+    const startP = fullY*w + fullX;
+    if(d[startP*4+3] < 10) return; // 이미 투명한 곳을 눌렀으면 무시
+
+    // 되돌리기를 위해 지우기 전 전체 픽셀 데이터를 한 번 저장
+    eraseUndoSnapshot = new Uint8ClampedArray(d);
+    undoEraseBtn.disabled = false;
+
+    // 탭한 지점과 맞닿은 불투명 영역을 BFS로 찾아 전부 투명 처리
+    const total = w*h;
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    let qh=0, qt=0;
+    queue[qt++] = startP; visited[startP] = 1;
+    while(qh<qt){
+      const p = queue[qh++];
+      const x = p % w, y = (p / w) | 0;
+      d[p*4+3] = 0;
+      if(x>0){ const n=p-1; if(!visited[n] && d[n*4+3]>=10){ visited[n]=1; queue[qt++]=n; } }
+      if(x<w-1){ const n=p+1; if(!visited[n] && d[n*4+3]>=10){ visited[n]=1; queue[qt++]=n; } }
+      if(y>0){ const n=p-w; if(!visited[n] && d[n*4+3]>=10){ visited[n]=1; queue[qt++]=n; } }
+      if(y<h-1){ const n=p+w; if(!visited[n] && d[n*4+3]>=10){ visited[n]=1; queue[qt++]=n; } }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    redrawReviewPreview();
+  }
+
+  // 뻥 뚫린 부분을 누른 지점 주변(작은 원형 붓 범위)을 원본 촬영 사진의 색으로 채운다.
+  // 연결 여부(배경과 이어져 있는지)를 따지지 않고 항상 그 자리만 정확히 칠하기 때문에,
+  // 테두리에 틈이 있어 안쪽 구멍이 바깥 배경과 이어진 경우에도 확실하게 작동한다.
+  function restoreBrushAt(fullX, fullY){
+    if(!pendingCutout || !pendingCutout.originalCanvas) return;
+    const canvas = pendingCutout.canvas;
+    const w = canvas.width, h = canvas.height;
+
+    const radius = Math.max(8, Math.min(40, Math.round(Math.max(w,h) * 0.045)));
+    const x0 = Math.max(0, fullX-radius), y0 = Math.max(0, fullY-radius);
+    const x1 = Math.min(w, fullX+radius+1), y1 = Math.min(h, fullY+radius+1);
+    if(x1<=x0 || y1<=y0) return;
+    const bw = x1-x0, bh = y1-y0;
+
+    const ctx = canvas.getContext('2d');
+    const imgData = ctx.getImageData(x0, y0, bw, bh);
+    const d = imgData.data;
+
+    const offsetX = pendingCutout.offsetX || 0, offsetY = pendingCutout.offsetY || 0;
+    const origCtx = pendingCutout.originalCanvas.getContext('2d');
+    const origData = origCtx.getImageData(x0+offsetX, y0+offsetY, bw, bh).data;
+
+    const r2 = radius*radius;
+    for(let ly=0; ly<bh; ly++){
+      for(let lx=0; lx<bw; lx++){
+        const dx = (x0+lx) - fullX, dy = (y0+ly) - fullY;
+        if(dx*dx + dy*dy > r2) continue;
+        const idx = (ly*bw + lx) * 4;
+        d[idx]   = origData[idx];
+        d[idx+1] = origData[idx+1];
+        d[idx+2] = origData[idx+2];
+        d[idx+3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, x0, y0);
+    redrawReviewPreview();
+  }
+
+  undoEraseBtn.addEventListener('click', () => {
+    if(!eraseUndoSnapshot || !pendingCutout) return;
+    const canvas = pendingCutout.canvas;
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext('2d');
+    const imgData = new ImageData(new Uint8ClampedArray(eraseUndoSnapshot), w, h);
+    ctx.putImageData(imgData, 0, 0);
+    eraseUndoSnapshot = null;
+    undoEraseBtn.disabled = true;
+    redrawReviewPreview();
+  });
+
+  retakeBtn.addEventListener('click', () => {
+    reviewOverlay.classList.remove('show');
+    pendingCutout = null;
+    eraseUndoSnapshot = null;
+  });
+
+  sendBtn.addEventListener('click', () => {
+    if(!pendingCutout) return;
+    addCreature(pendingCutout);
+    reviewOverlay.classList.remove('show');
+    pendingCutout = null;
+    eraseUndoSnapshot = null;
+  });
+
+  /* ============ BACKGROUND LIBRARY ============ */
+  const bgLibraryBtn = document.getElementById('bgLibraryBtn');
+  const bgLibraryOverlay = document.getElementById('bgLibraryOverlay');
+  const bgLibraryClose = document.getElementById('bgLibraryClose');
+
+  bgLibraryBtn.addEventListener('click', () => {
+    bgLibraryOverlay.classList.add('show');
+  });
+  bgLibraryClose.addEventListener('click', () => {
+    bgLibraryOverlay.classList.remove('show');
+  });
+  bgLibraryOverlay.addEventListener('click', (e) => {
+    if(e.target === bgLibraryOverlay) bgLibraryOverlay.classList.remove('show');
+  });
+
+  const BG_META = {
+    ocean:  { emoji:'🌊', title:'우리 반 바다 미술관', light:false },
+    white:  { emoji:'⬜', title:'우리 반 갤러리',       light:true  },
+    black:  { emoji:'⬛', title:'우리 반 밤하늘',        light:false },
+    forest: { emoji:'🌲', title:'우리 반 숲속',          light:false },
+    city:   { emoji:'🏙️', title:'우리 반 도심',          light:false },
+    season: { emoji:'🍂', title:'우리 반 사계절',        light:true  },
+  };
+
+  document.querySelectorAll('.bgCard[data-bg]').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.bgCard[data-bg]').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      currentBg = card.dataset.bg;
+      const meta = BG_META[currentBg] || BG_META.ocean;
+      document.body.classList.toggle('mode-white', !!meta.light);
+      titleEmoji.textContent = meta.emoji;
+      titleText.textContent = meta.title;
+      updateCount();
+      bgLibraryOverlay.classList.remove('show');
+    });
+  });
+
+  function updateCount(){
+    countNum.textContent = creatures[currentBg].length;
+  }
+
+  /* ============ 작품 삭제 (클릭 → 확인 → 삭제) ============ */
+  function findCreatureAt(mx, my){
+    const list = creatures[currentBg];
+    for(let i=list.length-1; i>=0; i--){ // 위에 그려진(나중에 추가된) 것부터 검사
+      const c = list[i];
+      if(c._cx === undefined) continue;
+      const halfW = c.w/2, halfH = c.h/2;
+      if(mx > c._cx-halfW && mx < c._cx+halfW && my > c._cy-halfH && my < c._cy+halfH){
+        return c;
+      }
+    }
+    return null;
+  }
+
+  function getStageCoords(e){
+    const rect = sceneCanvas.getBoundingClientRect();
+    return { mx: e.clientX - rect.left, my: e.clientY - rect.top };
+  }
+
+  sceneCanvas.addEventListener('pointerdown', (e) => {
+    if(reviewOverlay.classList.contains('show') || deleteOverlay.classList.contains('show')) return;
+    const { mx, my } = getStageCoords(e);
+    const hit = findCreatureAt(mx, my);
+    if(!hit) return;
+    draggingCreature = hit;
+    dragMoved = false;
+    dragOffsetX = mx - hit._cx;
+    dragOffsetY = my - hit._cy;
+    sceneCanvas.setPointerCapture(e.pointerId);
+    sceneCanvas.style.cursor = 'grabbing';
+  });
+
+  sceneCanvas.addEventListener('pointermove', (e) => {
+    const { mx, my } = getStageCoords(e);
+    if(draggingCreature){
+      const targetX = mx - dragOffsetX;
+      const targetY = my - dragOffsetY;
+      if(!dragMoved){
+        const moveDist = Math.hypot(targetX - draggingCreature.x, targetY - draggingCreature.baseY);
+        if(moveDist > 4) dragMoved = true;
+      }
+      if(dragMoved){
+        draggingCreature.x = targetX;
+        draggingCreature.baseY = targetY;
+        if(draggingCreature.style === 'flutter'){ draggingCreature.baseX = targetX; }
+      }
+      return;
+    }
+    sceneCanvas.style.cursor = findCreatureAt(mx, my) ? 'grab' : 'default';
+  });
+
+  sceneCanvas.addEventListener('pointerup', (e) => {
+    if(!draggingCreature){ return; }
+    if(!dragMoved){
+      showDeleteConfirm(draggingCreature); // 움직이지 않았으면 탭으로 간주 → 삭제 확인
+    }
+    draggingCreature = null;
+    dragMoved = false;
+    const { mx, my } = getStageCoords(e);
+    sceneCanvas.style.cursor = findCreatureAt(mx, my) ? 'grab' : 'default';
+  });
+
+  sceneCanvas.addEventListener('pointercancel', () => {
+    draggingCreature = null;
+    dragMoved = false;
+  });
+
+  function showDeleteConfirm(c){
+    creatureToDelete = c;
+    const maxDim = 160;
+    const iw = c.img.width, ih = c.img.height;
+    const scale = Math.min(maxDim/iw, maxDim/ih, 1);
+    deletePreviewCanvas.width = iw*scale;
+    deletePreviewCanvas.height = ih*scale;
+    dctx.clearRect(0,0,deletePreviewCanvas.width, deletePreviewCanvas.height);
+    dctx.drawImage(c.img, 0, 0, deletePreviewCanvas.width, deletePreviewCanvas.height);
+    deleteOverlay.classList.add('show');
+  }
+
+  deleteCancelBtn.addEventListener('click', () => {
+    deleteOverlay.classList.remove('show');
+    creatureToDelete = null;
+  });
+
+  deleteConfirmBtn.addEventListener('click', () => {
+    if(creatureToDelete){
+      const list = creatures[currentBg];
+      const idx = list.indexOf(creatureToDelete);
+      if(idx > -1) list.splice(idx, 1);
+      updateCount();
+    }
+    deleteOverlay.classList.remove('show');
+    creatureToDelete = null;
+  });
+
+  /* ============ CREATURE MODEL ============ */
+  // 배경별로 오브젝트가 어떤 방식으로 움직일지 매핑
+  const MOVE_STYLE = {
+    ocean:'swim', white:'float', black:'float', season:'float',
+    forest:'flutter', city:'drive'
+  };
+
+  function addCreature(cutout){
+    const w = cutout.w, h = cutout.h;
+    const scale = Math.min(CREATURE_MAX_SIZE/w, CREATURE_MAX_SIZE/h);
+    const dw = w*scale, dh = h*scale;
+
+    const rect = sceneCanvas.parentElement.getBoundingClientRect();
+    const bg = currentBg;
+    const style = MOVE_STYLE[bg] || 'float';
+
+    let c;
+    if(style === 'swim'){
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      c = {
+        id: nextCreatureId++,
+        img: cutout.canvas, w: dw, h: dh,
+        x: rect.width/2, y: rect.height*0.35 + Math.random()*rect.height*0.4,
+        baseY: 0,
+        dir: dir,
+        speed: 32 + Math.random()*26,
+        phase: Math.random()*Math.PI*2,
+        bobAmp: 12 + Math.random()*10,
+        bobFreq: 0.6 + Math.random()*0.5,
+        spawnT: performance.now(),
+      };
+      c.baseY = c.y;
+    } else if(style === 'flutter'){
+      c = {
+        id: nextCreatureId++,
+        img: cutout.canvas, w: dw, h: dh,
+        x: 80 + Math.random()*(rect.width-160),
+        y: 90 + Math.random()*(rect.height*0.6),
+        baseX: 0, baseY: 0,
+        phase: Math.random()*Math.PI*2,
+        bobAmp: 16 + Math.random()*12,
+        bobFreq: 0.5 + Math.random()*0.35,
+        driftAmp: 24 + Math.random()*20,
+        driftFreq: 0.25 + Math.random()*0.2,
+        wingPhase: Math.random()*Math.PI*2,
+        spawnT: performance.now(),
+      };
+      c.baseX = c.x; c.baseY = c.y;
+    } else if(style === 'drive'){
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const lane = Math.random() < 0.5 ? 0 : 1;
+      c = {
+        id: nextCreatureId++,
+        img: cutout.canvas, w: dw, h: dh,
+        x: rect.width/2,
+        baseY: rect.height*(lane===0 ? 0.80 : 0.90),
+        dir: dir,
+        speed: 55 + Math.random()*40,
+        bobPhase: Math.random()*Math.PI*2,
+        spawnT: performance.now(),
+      };
+    } else { // float (white/black/season)
+      c = {
+        id: nextCreatureId++,
+        img: cutout.canvas, w: dw, h: dh,
+        x: 80 + Math.random()*(rect.width-160),
+        y: 80 + Math.random()*(rect.height-160),
+        baseY: 0,
+        phase: Math.random()*Math.PI*2,
+        bobAmp: 10 + Math.random()*8,
+        bobFreq: 0.5 + Math.random()*0.4,
+        rotAmp: (Math.random()*6+3) * (Math.random()<0.5?-1:1),
+        spawnT: performance.now(),
+      };
+      c.baseY = c.y;
+    }
+    creatures[bg].push(c);
+    c.style = style;
+    totalCount++;
+    updateCount();
+    triggerSplash(bg);
+    const flashByBg = {
+      ocean:'풍덩! 🐟', white:'짠! ✨', black:'반짝! ⭐',
+      forest:'살랑! 🍃', city:'붕붕! 🚗', season:'두근! 🍂'
+    };
+    showFlash(flashByBg[bg] || '짠! ✨');
+  }
+
+  function showFlash(text){
+    flashMsg.textContent = text;
+    flashMsg.classList.remove('play');
+    void flashMsg.offsetWidth;
+    flashMsg.classList.add('play');
+  }
+
+  /* ============ SOUND ============ */
+  let audioCtx = null;
+  function getAudioCtx(){
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function triggerSplash(bg){
+    try{
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      if(bg === 'ocean'){
+        // 풍덩 소리: 노이즈 버스트 + 로우패스 스윕
+        const bufferSize = ctx.sampleRate * 0.4;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * Math.pow(1-i/bufferSize,2); }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, now);
+        filter.frequency.exponentialRampToValueAtTime(180, now+0.35);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+        noise.connect(filter).connect(gain).connect(ctx.destination);
+        noise.start(now); noise.stop(now+0.4);
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now+0.25);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(0.25, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now+0.25);
+        osc.connect(og).connect(ctx.destination);
+        osc.start(now); osc.stop(now+0.26);
+      } else {
+        // 팝/짠 소리: 밝은 톤 두 개
+        [660, 990].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx*0.06);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now + idx*0.06);
+          g.gain.exponentialRampToValueAtTime(0.22, now + idx*0.06 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx*0.06 + 0.22);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + idx*0.06); osc.stop(now + idx*0.06 + 0.24);
+        });
+      }
+    }catch(e){ /* 오디오 미지원 환경 무시 */ }
+  }
+  // 사용자 제스처로 오디오 컨텍스트 활성화
+  document.body.addEventListener('click', () => { getAudioCtx().resume?.(); }, { once:true });
+
+  /* ============ BUBBLES (ocean ambience) ============ */
+  let bubbles = [];
+  function initBubbles(){
+    const rect = sceneCanvas.parentElement.getBoundingClientRect();
+    bubbles = [];
+    for(let i=0;i<26;i++){
+      bubbles.push({
+        x: Math.random()*rect.width,
+        y: Math.random()*rect.height,
+        r: 2+Math.random()*5,
+        speed: 14+Math.random()*22,
+        drift: (Math.random()-0.5)*10,
+        phase: Math.random()*Math.PI*2,
+      });
+    }
+  }
+  initBubbles();
+
+  /* ============ RENDER LOOP ============ */
+  let lastT = performance.now();
+
+  function drawOceanBg(rect, t){
+    if(oceanBgImg.complete && oceanBgImg.naturalWidth > 0){
+      // 업로드한 바닷속 사진을 화면에 꽉 차게(비율 유지, cover) 그린다
+      const iw = oceanBgImg.naturalWidth, ih = oceanBgImg.naturalHeight;
+      const scale = Math.max(rect.width/iw, rect.height/ih);
+      const dw = iw*scale, dh = ih*scale;
+      const dx = (rect.width-dw)/2, dy = (rect.height-dh)/2;
+      sctx.drawImage(oceanBgImg, dx, dy, dw, dh);
+    } else {
+      // 이미지 로딩 전 잠깐 보여줄 기본 배경
+      const g = sctx.createLinearGradient(0,0,0,rect.height);
+      g.addColorStop(0, '#3FD0E0');
+      g.addColorStop(1, '#023E5C');
+      sctx.fillStyle = g;
+      sctx.fillRect(0,0,rect.width, rect.height);
+    }
+
+    // bubbles
+    sctx.fillStyle = 'rgba(255,255,255,0.55)';
+    bubbles.forEach(b => {
+      b.y -= b.speed * dt;
+      b.x += Math.sin(t*0.001 + b.phase) * b.drift * dt;
+      if(b.y < -10){ b.y = rect.height + 10; b.x = Math.random()*rect.width; }
+      sctx.beginPath();
+      sctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+      sctx.fill();
+    });
+  }
+
+  function drawWhiteBg(rect, t){
+    const g = sctx.createLinearGradient(0,0,rect.width,rect.height);
+    g.addColorStop(0, '#FFFDF8');
+    g.addColorStop(1, '#FBF1E4');
+    sctx.fillStyle = g;
+    sctx.fillRect(0,0,rect.width,rect.height);
+
+    // soft floating light dots (은은한 분위기)
+    sctx.save();
+    for(let i=0;i<10;i++){
+      const bx = (rect.width*((i*53)%100))/100;
+      const by = (rect.height*((i*37)%100))/100 + Math.sin(t*0.0004+i)*20;
+      const r = 40 + (i%3)*20;
+      const grad = sctx.createRadialGradient(bx,by,0,bx,by,r);
+      grad.addColorStop(0, 'rgba(255,193,69,0.10)');
+      grad.addColorStop(1, 'rgba(255,193,69,0)');
+      sctx.fillStyle = grad;
+      sctx.beginPath();
+      sctx.arc(bx,by,r,0,Math.PI*2);
+      sctx.fill();
+    }
+    sctx.restore();
+  }
+
+  // 사계절 배경 사진 (미리 로드, 봄|여름|가을|겨울 4분할 이미지)
+  const seasonBgImg = new Image();
+  seasonBgImg.src = "assets/images/season_bg.webp";
+
+  // 바다 배경 사진 (미리 로드)
+  const oceanBgImg = new Image();
+  oceanBgImg.src = "assets/images/ocean_bg.webp";
+
+  /* ---- 검은 배경(밤하늘) ---- */
+  // 숲 배경 사진 (미리 로드)
+  const forestBgImg = new Image();
+  forestBgImg.src = "assets/images/forest_bg.jpg";
+
+  let stars = null;
+  function initStars(rect){
+    stars = [];
+    for(let i=0;i<70;i++){
+      stars.push({
+        x: Math.random()*rect.width, y: Math.random()*rect.height*0.9,
+        r: 0.8 + Math.random()*1.8,
+        phase: Math.random()*Math.PI*2,
+        speed: 0.6+Math.random()*1.2,
+      });
+    }
+  }
+  function drawBlackBg(rect, t){
+    if(!stars) initStars(rect);
+    const g = sctx.createLinearGradient(0,0,0,rect.height);
+    g.addColorStop(0, '#0B1330');
+    g.addColorStop(0.6, '#141B3D');
+    g.addColorStop(1, '#1E2650');
+    sctx.fillStyle = g;
+    sctx.fillRect(0,0,rect.width, rect.height);
+
+    // 은은한 성운
+    const neb = sctx.createRadialGradient(rect.width*0.7, rect.height*0.3, 0, rect.width*0.7, rect.height*0.3, rect.width*0.4);
+    neb.addColorStop(0, 'rgba(126,90,190,0.18)');
+    neb.addColorStop(1, 'rgba(126,90,190,0)');
+    sctx.fillStyle = neb;
+    sctx.fillRect(0,0,rect.width,rect.height);
+
+    // 달
+    sctx.save();
+    sctx.fillStyle = '#FFF6D8';
+    sctx.globalAlpha = 0.9;
+    sctx.beginPath();
+    sctx.arc(rect.width*0.86, rect.height*0.18, 34, 0, Math.PI*2);
+    sctx.fill();
+    sctx.restore();
+
+    // 별
+    stars.forEach(s => {
+      const tw = 0.5 + 0.5*Math.sin(t*0.001*s.speed + s.phase);
+      sctx.save();
+      sctx.globalAlpha = 0.35 + tw*0.65;
+      sctx.fillStyle = '#FFFFFF';
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      sctx.fill();
+      sctx.restore();
+    });
+  }
+
+  /* ---- 숲 ---- */
+  function drawForestBg(rect, t){
+    if(forestBgImg.complete && forestBgImg.naturalWidth > 0){
+      // 업로드한 숲 사진을 화면에 꽉 차게(비율 유지, cover) 그린다
+      const iw = forestBgImg.naturalWidth, ih = forestBgImg.naturalHeight;
+      const scale = Math.max(rect.width/iw, rect.height/ih);
+      const dw = iw*scale, dh = ih*scale;
+      const dx = (rect.width-dw)/2, dy = (rect.height-dh)/2;
+      sctx.drawImage(forestBgImg, dx, dy, dw, dh);
+      // 살짝 어둡게 눌러줘서 위에 놓일 그림들이 잘 보이도록
+      sctx.fillStyle = 'rgba(20,40,20,0.06)';
+      sctx.fillRect(0,0,rect.width, rect.height);
+    } else {
+      // 이미지 로딩 전 잠깐 보여줄 기본 배경
+      const g = sctx.createLinearGradient(0,0,0,rect.height);
+      g.addColorStop(0, '#CDEBC0');
+      g.addColorStop(1, '#4E9A52');
+      sctx.fillStyle = g;
+      sctx.fillRect(0,0,rect.width, rect.height);
+    }
+
+    // 낙엽/꽃잎 흩날림
+    sctx.save();
+    for(let i=0;i<10;i++){
+      const fx = (rect.width*((i*67)%100))/100 + Math.sin(t*0.0007+i)*30;
+      const fy = ((t*0.02 + i*80) % (rect.height+40)) - 20;
+      sctx.globalAlpha = 0.5;
+      sctx.fillStyle = i%2===0 ? '#FFE29C' : '#FFFFFF';
+      sctx.beginPath();
+      sctx.ellipse(fx, fy, 5, 3, t*0.002+i, 0, Math.PI*2);
+      sctx.fill();
+    }
+    sctx.restore();
+  }
+
+  /* ---- 도심 ---- */
+  function drawCityBg(rect, t){
+    const g = sctx.createLinearGradient(0,0,0,rect.height);
+    g.addColorStop(0, '#F6CFE0');
+    g.addColorStop(0.5, '#C9D6EE');
+    g.addColorStop(1, '#8FA6C9');
+    sctx.fillStyle = g;
+    sctx.fillRect(0,0,rect.width, rect.height);
+
+    // 건물 실루엣 (원경)
+    sctx.fillStyle = '#7C8DB0';
+    sctx.globalAlpha = 0.55;
+    let bx = -20;
+    let i=0;
+    while(bx < rect.width+40){
+      const bw = 50 + (i%3)*22;
+      const bh = 90 + (i*37)%150;
+      sctx.fillRect(bx, rect.height*0.72 - bh, bw, bh);
+      bx += bw + 14; i++;
+    }
+    sctx.globalAlpha = 1;
+
+    // 건물 (근경) + 창문 불빛
+    sctx.fillStyle = '#4A5A78';
+    let bx2 = -10; i=0;
+    while(bx2 < rect.width+40){
+      const bw = 64 + (i%4)*18;
+      const bh = 140 + (i*53)%180;
+      const by = rect.height*0.78 - bh;
+      sctx.fillRect(bx2, by, bw, bh);
+      // 창문
+      sctx.save();
+      for(let wy=by+14; wy<rect.height*0.78-10; wy+=22){
+        for(let wx=bx2+10; wx<bx2+bw-10; wx+=18){
+          const on = ((Math.floor(wx)+Math.floor(wy)+i) % 5) !== 0;
+          sctx.fillStyle = on ? 'rgba(255,214,128,0.85)' : 'rgba(255,255,255,0.15)';
+          sctx.fillRect(wx, wy, 8, 10);
+        }
+      }
+      sctx.restore();
+      bx2 += bw + 16; i++;
+    }
+
+    // 도로
+    const roadY = rect.height*0.78;
+    sctx.fillStyle = '#3A3F4C';
+    sctx.fillRect(0, roadY, rect.width, rect.height-roadY);
+    sctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    sctx.lineWidth = 4;
+    sctx.setLineDash([26,20]);
+    sctx.lineDashOffset = -t*0.05;
+    sctx.beginPath();
+    sctx.moveTo(0, roadY + (rect.height-roadY)*0.5);
+    sctx.lineTo(rect.width, roadY + (rect.height-roadY)*0.5);
+    sctx.stroke();
+    sctx.setLineDash([]);
+  }
+
+  /* ---- 사계절 ---- */
+  function drawSeasonBg(rect, t){
+    const w4 = rect.width/4;
+
+    if(seasonBgImg.complete && seasonBgImg.naturalWidth > 0){
+      // 업로드한 사계절 사진(봄|여름|가을|겨울 4분할)을 화면에 꽉 차게 그린다
+      const iw = seasonBgImg.naturalWidth, ih = seasonBgImg.naturalHeight;
+      const scale = Math.max(rect.width/iw, rect.height/ih);
+      const dw = iw*scale, dh = ih*scale;
+      const dx = (rect.width-dw)/2, dy = (rect.height-dh)/2;
+      sctx.drawImage(seasonBgImg, dx, dy, dw, dh);
+    } else {
+      // 이미지 로딩 전 잠깐 보여줄 기본 배경
+      const seasons = [
+        { c1:'#FFE3EE', c2:'#FFC6DC' }, { c1:'#DFF6E0', c2:'#B9E7C2' },
+        { c1:'#FFE7C2', c2:'#F6C177' }, { c1:'#E7F1FB', c2:'#C9DEF2' },
+      ];
+      seasons.forEach((s, i) => {
+        const g = sctx.createLinearGradient(0,0,0,rect.height);
+        g.addColorStop(0, s.c1); g.addColorStop(1, s.c2);
+        sctx.fillStyle = g;
+        sctx.fillRect(w4*i, 0, w4+1, rect.height);
+      });
+    }
+
+    // 봄: 벚꽃잎
+    sctx.save();
+    for(let i=0;i<6;i++){
+      const fx = w4*0 + (w4*((i*53)%100))/100 + Math.sin(t*0.0008+i)*14;
+      const fy = ((t*0.03 + i*90) % (rect.height+30)) - 15;
+      sctx.fillStyle = '#FF9CC0'; sctx.globalAlpha = 0.7;
+      sctx.beginPath(); sctx.ellipse(fx, fy, 5, 3, t*0.002+i, 0, Math.PI*2); sctx.fill();
+    }
+    sctx.restore();
+    // 가을: 낙엽
+    sctx.save();
+    for(let i=0;i<6;i++){
+      const fx = w4*2 + (w4*((i*61)%100))/100 + Math.sin(t*0.0009+i)*14;
+      const fy = ((t*0.035 + i*100) % (rect.height+30)) - 15;
+      sctx.fillStyle = i%2===0 ? '#E38A3D' : '#C4622B'; sctx.globalAlpha = 0.75;
+      sctx.beginPath(); sctx.ellipse(fx, fy, 6, 4, t*0.0025+i, 0, Math.PI*2); sctx.fill();
+    }
+    sctx.restore();
+    // 겨울: 눈
+    sctx.save();
+    for(let i=0;i<8;i++){
+      const fx = w4*3 + (w4*((i*47)%100))/100 + Math.sin(t*0.0006+i)*10;
+      const fy = ((t*0.04 + i*70) % (rect.height+20)) - 10;
+      sctx.fillStyle = '#FFFFFF'; sctx.globalAlpha = 0.85;
+      sctx.beginPath(); sctx.arc(fx, fy, 3, 0, Math.PI*2); sctx.fill();
+    }
+    sctx.restore();
+  }
+
+  let dt = 0;
+  function drawCreaturesOcean(rect, t){
+    const list = creatures.ocean;
+    list.forEach(c => {
+      if(c !== draggingCreature){
+        c.x += c.dir * c.speed * dt;
+        if(c.x > rect.width + c.w) { c.x = -c.w; }
+        if(c.x < -c.w) { c.x = rect.width + c.w; }
+      }
+      const y = c.baseY + (c === draggingCreature ? 0 : Math.sin(t*0.001*c.bobFreq + c.phase) * c.bobAmp);
+      c._cx = c.x; c._cy = y; // 클릭 히트테스트용 현재 화면 좌표 저장
+
+      sctx.save();
+      sctx.translate(c.x, y);
+      if(c.dir < 0){ sctx.scale(-1,1); }
+      const age = (performance.now()-c.spawnT)/260;
+      const s = age < 1 ? Math.min(1, 0.6+age*0.4) : 1;
+      sctx.scale(s,s);
+      sctx.drawImage(c.img, -c.w/2, -c.h/2, c.w, c.h);
+      sctx.restore();
+    });
+  }
+
+  function drawCreaturesFloat(list, rect, t){
+    list.forEach(c => {
+      const y = c.baseY + Math.sin(t*0.001*c.bobFreq + c.phase) * c.bobAmp;
+      const rot = Math.sin(t*0.0007 + c.phase) * (c.rotAmp*Math.PI/180);
+      c._cx = c.x; c._cy = y; // 클릭 히트테스트용 현재 화면 좌표 저장
+      sctx.save();
+      sctx.translate(c.x, y);
+      sctx.rotate(rot);
+      const age = (performance.now()-c.spawnT)/260;
+      const s = age < 1 ? Math.min(1, 0.6+age*0.4) : 1;
+      sctx.scale(s,s);
+      // soft shadow
+      sctx.save();
+      sctx.globalAlpha = 0.10;
+      sctx.fillStyle = '#000';
+      sctx.beginPath();
+      sctx.ellipse(0, c.h*0.42, c.w*0.32, c.h*0.10, 0, 0, Math.PI*2);
+      sctx.fill();
+      sctx.restore();
+      sctx.drawImage(c.img, -c.w/2, -c.h/2, c.w, c.h);
+      sctx.restore();
+    });
+  }
+
+  function drawCreaturesFlutter(list, rect, t){
+    list.forEach(c => {
+      const x = c.baseX + Math.sin(t*0.001*c.driftFreq + c.phase) * c.driftAmp;
+      const y = c.baseY + Math.sin(t*0.0013*c.bobFreq + c.phase*1.3) * c.bobAmp;
+      const wobble = Math.sin(t*0.006 + c.wingPhase) * 8; // 팔랑거리는 느낌의 좌우 흔들림
+      c._cx = x; c._cy = y;
+      sctx.save();
+      sctx.translate(x, y);
+      sctx.rotate(wobble*Math.PI/180);
+      const age = (performance.now()-c.spawnT)/260;
+      const s = age < 1 ? Math.min(1, 0.6+age*0.4) : 1;
+      sctx.scale(s,s);
+      sctx.save();
+      sctx.globalAlpha = 0.12;
+      sctx.fillStyle = '#1B4D2E';
+      sctx.beginPath();
+      sctx.ellipse(0, c.h*0.45, c.w*0.3, c.h*0.09, 0, 0, Math.PI*2);
+      sctx.fill();
+      sctx.restore();
+      sctx.drawImage(c.img, -c.w/2, -c.h/2, c.w, c.h);
+      sctx.restore();
+    });
+  }
+
+  function drawCreaturesDrive(list, rect, t){
+    list.forEach(c => {
+      if(c !== draggingCreature){
+        c.x += c.dir * c.speed * dt;
+        if(c.x > rect.width + c.w) { c.x = -c.w; }
+        if(c.x < -c.w) { c.x = rect.width + c.w; }
+      }
+      const bounce = c === draggingCreature ? 0 : Math.abs(Math.sin(t*0.006 + c.bobPhase)) * 4; // 도로 위 통통 튀는 느낌
+      const y = c.baseY - bounce;
+      c._cx = c.x; c._cy = y;
+      sctx.save();
+      sctx.translate(c.x, y);
+      if(c.dir < 0){ sctx.scale(-1,1); }
+      const age = (performance.now()-c.spawnT)/260;
+      const s = age < 1 ? Math.min(1, 0.6+age*0.4) : 1;
+      sctx.scale(s,s);
+      sctx.save();
+      sctx.globalAlpha = 0.16;
+      sctx.fillStyle = '#000';
+      sctx.beginPath();
+      sctx.ellipse(0, c.h*0.46, c.w*0.34, c.h*0.08, 0, 0, Math.PI*2);
+      sctx.fill();
+      sctx.restore();
+      sctx.drawImage(c.img, -c.w/2, -c.h/2, c.w, c.h);
+      sctx.restore();
+    });
+  }
+
+  function loop(now){
+    dt = Math.min(0.05, (now-lastT)/1000);
+    lastT = now;
+    const rect = sceneCanvas.parentElement.getBoundingClientRect();
+
+    switch(currentBg){
+      case 'ocean':
+        drawOceanBg(rect, now);
+        drawCreaturesOcean(rect, now);
+        break;
+      case 'black':
+        drawBlackBg(rect, now);
+        drawCreaturesFloat(creatures.black, rect, now);
+        break;
+      case 'forest':
+        drawForestBg(rect, now);
+        drawCreaturesFlutter(creatures.forest, rect, now);
+        break;
+      case 'city':
+        drawCityBg(rect, now);
+        drawCreaturesDrive(creatures.city, rect, now);
+        break;
+      case 'season':
+        drawSeasonBg(rect, now);
+        drawCreaturesFloat(creatures.season, rect, now);
+        break;
+      case 'white':
+      default:
+        drawWhiteBg(rect, now);
+        drawCreaturesFloat(creatures.white, rect, now);
+        break;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
